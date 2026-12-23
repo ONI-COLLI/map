@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16292b">
+<meta name="description" content="3D-карта города из блоков: обзор, полёт и прогулка с телефона или компьютера.">
+<title>Карта города</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill='%2317695f' d='M1 15V7h4v8zM6 15V1h4v14zM11 15V5h4v10z'/></svg>">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body data-mode="map">
+<canvas id="gl" aria-label="Трёхмерная карта города" tabindex="0"></canvas>
+
+<div id="intro">
+  <h1>Карта города</h1>
+  <div id="bar"><i id="fill"></i></div>
+  <p id="say" role="status">Загружаю карту</p>
+</div>
+
+<div id="top">
+  <button id="time" aria-label="Время суток">День</button>
+  <output id="pos"></output>
+</div>
+<p id="more" role="status" hidden></p>
+<p id="toast" role="status" hidden></p>
+
+<div id="card" hidden>
+  <button id="cx" aria-label="Закрыть">✕</button>
+  <b id="cname"></b>
+  <span id="cpos"></span>
+  <div><button id="cgo">Встать здесь</button><button id="csee">Осмотреть</button></div>
+</div>
+
+<div id="stick" aria-hidden="true"><i id="knob"></i></div>
+<div id="pad">
+  <button id="fast" aria-pressed="false">Быстро</button>
+  <button id="up" aria-label="Выше"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button>
+  <button id="down" aria-label="Ниже"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>
+</div>
+
+<div id="places" hidden></div>
+<nav id="nav" aria-label="Режим">
+  <button id="map" aria-pressed="true">Карта</button><button id="fly" aria-pressed="false">Полёт</button><button id="walk" aria-pressed="false">Пешком</button><button id="more-places" aria-expanded="false" aria-controls="places">Места</button>
+</nav>
+<script src="js/blocks.js?v=1"></script>
+<script src="js/view.js?v=1"></script>
+</body>
+</html>
