@@ -103,7 +103,8 @@
     const planes = U8.slice(0, F * 4), out = { name, C, L, TW, TH, hd: hd.slice() }, tr = [C.buffer, L.buffer, out.hd.buffer];
     if (name === 'far') { // порядок «сторона, потом участок»: весь дальний план рисуется несколькими вызовами
       const V = new Uint32Array(F * 8), start = new Int32Array(6 * m.units + 1), [UX, UY] = m.unit; let k = 0;
-      for (let d = 0; d < 6; d++) for (let i = 0; i < m.units; i++) { start[d * m.units + i] = k; const h = i * 10, bx = hd[h] * UX / n, by = hd[h + 1] * UY / n, bz = hd[h + 2] * UX / n; for (let f = hd[h + 3 + d]; f < hd[h + 4 + d]; f++, k++) for (let c = 0; c < 4; c++) { V[k * 8 + c * 2] = planes[f] + bx | planes[F + f] + by << 8 | planes[2 * F + f] + bz << 16 | (d << 2 | c) << 24; V[k * 8 + c * 2 + 1] = f % per * n | (f / per | 0) * n << 16; } }
+      for (let d = 0; d < 6; d++) for (let i = 0; i < m.units; i++) { start[d * m.units + i] = k; const h = i * 10, bx = hd[h] * UX / n, by = hd[h + 1] * UY / n, bz = hd[h + 2] * UX / n; for (let f = hd[h + 3 + d]; f < hd[h + 4 + d]; f++, k++) for (let c = 0; c < 4; c++) { const X = planes[f] + bx; V[k * 8 + c * 2] = X & 255 | planes[F + f] + by << 8 | planes[2 * F + f] + bz << 16 | (X >> 8 << 5 | d << 2 | c) << 24; // X не влезает в байт на картах шире 1024
+        V[k * 8 + c * 2 + 1] = f % per * n | (f / per | 0) * n << 16; } }
       start[6 * m.units] = k; out.V = V; out.start = start; tr.push(V.buffer, start.buffer);
     } else { out.planes = planes; tr.push(planes.buffer); }
     postMessage(out, tr);

@@ -43,7 +43,7 @@ void main(){ vec3 p=vec3(a.xyz)/48.+of, n=NN[int(b.y&7u)]; uv=vec3(float(a.w&255
     `precision mediump float; precision mediump sampler2DArray; in highp vec3 uv; in vec3 li; in float fg; uniform sampler2DArray tex; uniform vec3 hz; uniform float gs; out vec4 o;
 void main(){ vec4 c=texture(tex,uv); if(gs<.5&&c.a<.45) discard; o=vec4(sqrt(mix(hz,c.rgb*c.rgb*li,fg)),gs>.5?mix(1.,c.a,fg):1.); }`, 'vp of eye sun am su lc fog tex hz gs');
   const P1 = prog(COMMON + `layout(location=0) in uvec4 a; layout(location=1) in uvec2 b; uniform float n; uniform vec2 ts; out vec2 uv; out float fg; flat out vec3 A; flat out vec3 S; flat out vec4 cl;
-void main(){ int d=int(a.w>>2), k=int(a.w&3u), x=d>>1; vec2 c=vec2(k==1||k==2?1.:0.,k>1?1.:0.); vec3 q=vec3(a.xyz), e=vec3(0.); e[x]=(d&1)==0?1.:0.; e[x==0?2:0]=c.x; e[x==1?2:1]=c.y;
+void main(){ int d=int(a.w>>2)&7, k=int(a.w&3u), x=d>>1; vec2 c=vec2(k==1||k==2?1.:0.,k>1?1.:0.); vec3 q=vec3(float(a.x)+256.*float(a.w>>5),a.yz), e=vec3(0.); e[x]=(d&1)==0?1.:0.; e[x==0?2:0]=c.x; e[x==1?2:1]=c.y;
   vec3 p=(q+e)*n+of, N=NN[d]; uv=(vec2(b)+n*c)/ts; cl=vec4(vec2(b)+.1,vec2(b)+n-.1)/ts.xyxy; A=amb(N); S=su*max(dot(N,sun),0.); fg=haze(p); gl_Position=vp*vec4(p,1.); }`,
     `precision mediump float; in highp vec2 uv; in float fg; flat in vec3 A; flat in vec3 S; flat in highp vec4 cl; uniform mediump sampler2D tc, tl; uniform vec3 hz, lc; out vec4 o;
 void main(){ highp vec2 t=clamp(uv,cl.xy,cl.zw), dx=dFdx(uv), dy=dFdy(uv); vec3 c=textureGrad(tc,t,dx,dy).rgb; vec4 l=textureGrad(tl,t,dx,dy); float k=.62+.38*l.b; vec3 q=A*(.3+.7*l.a)*k*k+S*l.r*k+lc*pow(l.g,1.7); q=mix(q,vec3(1.35),smoothstep(.94,1.,l.g)); o=vec4(sqrt(mix(hz,c*c*q,fg)),1.); }`, 'vp of eye sun am su lc fog n ts tc tl hz');
@@ -79,7 +79,7 @@ void main(){ vec3 d=normalize(F+q.x*R+q.y*U); float y=flat_>.5?q.y*.5+.35:d.y; v
     info = meta.pal.map(p => { if (!p) return null; const [b, s, d, ax] = p, B = BLOCKS[b]; return { b, s, d, ax, ru: B.ru, side: B.side, top: B.top, bottom: B.bottom, trap: B.trap ?? -1, hi: B.hi ?? -1, log: !!B.log, glass: !!B.glass, cut: !!B.cut, glow: !!B.glow, water: /^(water|bubble_column)$/.test(b), cube: s === 'cube', full: s === 'cube' && !B.glass && !B.cut }; });
     const cols = meta.cols.map(c => c.slice()); for (const i of meta.glass) cols[i] = cols[i].map((v, k) => v * .5 + [16, 24, 32][k] * .5 | 0);
     blockTextures(); makeIndex(meta.far.faces);
-    loader = new Worker('js/worker.js?v=2'); maker = new Worker('js/worker.js?v=2'); maker.postMessage({ info }); loader.onmessage = maker.onmessage = e => take(e.data); loader.onerror = maker.onerror = e => fail('Карта не запустилась: ' + (e.message || 'ошибка в фоновой работе') + '. Обновите страницу.');
+    loader = new Worker('js/worker.js?v=3'); maker = new Worker('js/worker.js?v=3'); maker.postMessage({ info }); loader.onmessage = maker.onmessage = e => take(e.data); loader.onerror = maker.onerror = e => fail('Карта не запустилась: ' + (e.message || 'ошибка в фоновой работе') + '. Обновите страницу.');
     const file = n => new URL(`data/${n}.bin?v=${meta.v}`, location.href).href;
     const order = [['far', () => ({ lod: 'far', url: file('far'), m: { ...meta.far, unit: meta.unit }, cols, TW })], ['mid', () => ({ lod: 'mid', url: file('mid'), m: { ...meta.mid, unit: meta.unit }, cols, TW })], ['world', () => ({ world: file('world') })]];
     next = () => { const o = order[stage++]; if (!o) return; total = meta.size[o[0]] + (stage === 3 ? meta.size.mid : 0); if (stage === 2) { got = 0; total = meta.size.mid + meta.size.world; } if (stage === 3) total = meta.size.mid + meta.size.world; loader.postMessage(o[1]()); tell(); }; next();
@@ -184,7 +184,7 @@ void main(){ vec3 d=normalize(F+q.x*R+q.y*U); float y=flat_>.5?q.y*.5+.35:d.y; v
 
   // ---------- места и подпись дома по касанию
   function go(t, dist, yaw = cam.yaw, pitch = cam.pitch, now) { if (walk) { walk = null; mode(); } let dy = (yaw - cam.yaw) % (Math.PI * 2); if (dy > Math.PI) dy -= Math.PI * 2; if (dy < -Math.PI) dy += Math.PI * 2; const to = { t, dist, yaw: cam.yaw + dy, pitch }; if (now || matchMedia('(prefers-reduced-motion: reduce)').matches) { Object.assign(cam, to, { t: t.slice() }); dirty = true; return; } glide = { a: { t: cam.t.slice(), dist: cam.dist, yaw: cam.yaw, pitch: cam.pitch }, b: to, k: 0 }; }
-  function view(id, now) { if (id === 'home') { const a = cv.clientWidth / (cv.clientHeight || 1); go(a < 1 ? [W * .5, 110, D * .53] : [W * .52, 140, D * .54], a < 1 ? 1420 + 560 * (1 / a - 1) : 1450, .62, a < 1 ? .5 : .4, now); return; } const p = meta.places[id]; go([p.t[0] - OX, p.t[1] - OY, p.t[2] - OZ], p.r * (cv.clientWidth < cv.clientHeight ? 1.45 : 1), p.yaw, p.pitch); }
+  function view(id, now) { if (id === 'home') { const a = cv.clientWidth / (cv.clientHeight || 1); go(a < 1 ? [W * .5, 110, D * .53] : [W * .52, 140, D * .54], (a < 1 ? 1420 + 560 * (1 / a - 1) : 1450) * Math.hypot(W, D) / 1189, .62, a < 1 ? .5 : .4, now); return; } const p = meta.places[id]; go([p.t[0] - OX, p.t[1] - OY, p.t[2] - OZ], p.r * (cv.clientWidth < cv.clientHeight ? 1.45 : 1), p.yaw, p.pitch); }
   function ray(px, py) { const b = cv.getBoundingClientRect(), t = Math.tan((cv.width < cv.height ? .95 : .72) / 2), a = b.width / b.height, x = ((px - b.left) / b.width * 2 - 1) * t * a, y = (1 - (py - b.top) / b.height * 2) * t, d = dirOf(), r = [Math.cos(cam.yaw), 0, -Math.sin(cam.yaw)], u = [r[1] * d[2] - r[2] * d[1], r[2] * d[0] - r[0] * d[2], r[0] * d[1] - r[1] * d[0]], v = d.map((q, i) => q + r[i] * x + u[i] * y), l = Math.hypot(...v); return v.map(q => q / l); }
   function pick(o, d) { // первый блок по лучу
     let t0 = 0; [W, H, D].forEach((m, i) => { if (o[i] < 0 && d[i] > 0) t0 = Math.max(t0, -o[i] / d[i]); if (o[i] > m && d[i] < 0) t0 = Math.max(t0, (m - o[i]) / d[i]); }); o = o.map((v, i) => v + d[i] * (t0 + .01));
@@ -201,7 +201,7 @@ void main(){ vec3 d=normalize(F+q.x*R+q.y*U); float y=flat_>.5?q.y*.5+.35:d.y; v
   // ---------- управление
   const ptr = new Map(); let pinch = null, down = null;
   const pan = (dx, dy) => { const k = cam.dist * (cv.clientWidth < cv.clientHeight ? .95 : .72) / cv.clientHeight, s = Math.sin(cam.yaw), c = Math.cos(cam.yaw), f = dy / Math.max(.35, Math.sin(Math.max(.1, cam.pitch))); cam.t[0] = Math.max(-60, Math.min(W + 60, cam.t[0] + (-dx * c - f * s) * k)); cam.t[2] = Math.max(-60, Math.min(D + 60, cam.t[2] + (dx * s - f * c) * k)); };
-  const zoom = f => { cam.dist = Math.max(14, Math.min(2300, cam.dist * f)); };
+  const zoom = f => { cam.dist = Math.max(14, Math.min(2300 * Math.hypot(W, D) / 1189, cam.dist * f)); };
   const turn = (dx, dy, k) => { cam.yaw -= dx * k; cam.pitch = Math.max(walk ? -1.5 : .04, Math.min(1.5, cam.pitch + dy * k)); };
   cv.addEventListener('pointerdown', e => {
     glide = null; try { cv.setPointerCapture(e.pointerId); } catch { /* уже захвачено */ } $('places').hidden = true; $('more-places').setAttribute('aria-expanded', false);
