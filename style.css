@@ -27,7 +27,9 @@ button { font: inherit; color: inherit; border: 0; background: var(--paper); min
 
 #card { position: fixed; z-index: 4; left: 50%; bottom: calc(70px + var(--b)); transform: translateX(-50%); width: min(340px, calc(100% - 24px)); background: var(--paper); padding: 12px 14px 14px; display: grid; gap: 4px; }
 #card b { font-weight: 600; font-size: 18px; line-height: 1.2; padding-right: 36px; }
-#card span { font-size: 14px; white-space: pre; font-variant-numeric: tabular-nums; }
+#card span { font-size: 17px; font-weight: 600; white-space: pre; font-variant-numeric: tabular-nums; user-select: text; -webkit-user-select: text; }
+#card small { font-size: 13px; line-height: 1.3; overflow-wrap: anywhere; }
+#card #cfile { user-select: text; -webkit-user-select: text; }
 #card div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
 #card div button { background: none; box-shadow: inset 0 0 0 1px var(--ink); padding: 0 6px; }
 #card div #cgo { background: var(--key); color: #fff; box-shadow: none; }

@@ -7,7 +7,7 @@
 <meta name="description" content="3D-карта города из блоков: обзор, полёт и прогулка с телефона или компьютера.">
 <title>Карта города</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill='%2317695f' d='M1 15V7h4v8zM6 15V1h4v14zM11 15V5h4v10z'/></svg>">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body data-mode="map">
 <canvas id="gl" aria-label="Трёхмерная карта города" tabindex="0"></canvas>
@@ -28,7 +28,9 @@
 <div id="card" hidden>
   <button id="cx" aria-label="Закрыть">✕</button>
   <b id="cname"></b>
+  <small id="cwhat"></small>
   <span id="cpos"></span>
+  <small id="cfile"></small>
   <div><button id="cgo">Встать здесь</button><button id="csee">Осмотреть</button></div>
 </div>
 
@@ -44,6 +46,6 @@
   <button id="map" aria-pressed="true">Карта</button><button id="fly" aria-pressed="false">Полёт</button><button id="walk" aria-pressed="false">Пешком</button><button id="more-places" aria-expanded="false" aria-controls="places">Места</button>
 </nav>
 <script src="js/blocks.js?v=2"></script>
-<script src="js/view.js?v=4"></script>
+<script src="js/view.js?v=5"></script>
 </body>
 </html>
