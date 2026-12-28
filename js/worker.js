@@ -34,6 +34,8 @@
       case 'plate': return [[.0625, 0, .0625, .9375, .0625, .9375]];
       case 'panel': return [[0, 0, 0, 1, .375, 1]];
       case 'pot': return [[.3125, 0, .3125, .6875, .375, .6875]];
+      case 'plant': return [[0, 0, .5, 1, 1, .5], [.5, 0, 0, .5, 1, 1]]; // трава и цветы: две плоские картинки крест-накрест
+      case 'pad': return [[0, .0625, 0, 1, .0625, 1]];
       case 'bush': return [[.1, 0, .1, .9, .75, .9]];
     }
     if (s === 'stair' || s === 'stairT') { // угловые ступени складываются по тем же правилам, что в игре
@@ -67,7 +69,8 @@
       for (const bx of c.cube ? CUBE : boxes(c, at)) for (let fi = 0; fi < 6; fi++) {
         const a = fi >> 1, s = fi & 1 ? -1 : 1, face = s > 0 ? bx[a + 3] : bx[a], edge = face === (s > 0 ? 1 : 0), next = here + STEP[a] * s;
         if (edge) { const n = info[cells[next]]; if (n && (n.full || c.glass && c.cube && n.b === c.b && n.cube)) continue; }
-        const ax = c.log && c.ax >= 0 ? c.ax : 1, va = a === ax ? (a === 1 ? 2 : 1) : ax, ua = 3 - a - va, tex = c.s === 'trap' && c.trap >= 0 ? c.trap : c.s === 'door' && c.hi >= 0 ? (at(x, y - 1, z)?.b === c.b ? c.hi : c.side) : a === ax ? (s > 0 ? c.top : c.bottom) : c.side;
+        const ax = c.log && c.ax >= 0 ? c.ax : 1, va = a === ax ? (a === 1 ? 2 : 1) : ax, ua = 3 - a - va, tex = c.s === 'plant' && c.hi >= 0 ? (at(x, y - 1, z)?.b === c.b ? c.hi : c.side) : c.s === 'trap' && c.trap >= 0 ? c.trap : c.s === 'door' && c.hi >= 0 ? (at(x, y - 1, z)?.b === c.b ? c.hi : c.side) : a === ax ? (s > 0 ? c.top : c.bottom) : c.side;
+        if (bx[ua] === bx[ua + 3] || bx[va] === bx[va + 3]) continue;
         for (let k = 0; k < 4; k++) {
           const cu = k === 1 || k === 2, cv = k > 1; let o = 3, sun = 0, lamp = 0, sky = 0;
           q[a] = face; q[ua] = bx[ua + (cu ? 3 : 0)]; q[va] = bx[va + (cv ? 3 : 0)];

@@ -48,6 +48,11 @@
   K.crack = over('bricks', (c, a, b, x, y) => Math.abs((x * 3 + (y * y >> 2)) % 17 - 8) < 1 ? mul(c, .6) : c);
   K.spots = over('grain', (c, a) => a > .72 ? mul(c, .82) : a < .15 ? mul(c, 1.12) : c);
 
+  // Трава и цветы: прозрачный фон, стебли и головки
+  K.blades = (r, c) => { const h = Array.from({ length: 16 }, () => r() < .62 ? 3 + r() * 11 : 0); return (x, y) => [...mul(c, .7 + r() * .5), 15 - y < h[x] ? 255 : 0]; };
+  K.flower = (r, c, f) => (x, y) => { const d = Math.hypot(x - 7.5, y - 5); return d < 3.2 ? [...mul(hex(f), .8 + r() * .35), 255] : (x === 7 || x === 8) && y > 5 || y > 10 && Math.abs(x - 7.5) < 3 && r() < .5 ? [...mul(c, .8 + r() * .3), 255] : [...c, 0]; };
+  K.petals = (r, c) => { const n = Array.from({ length: 64 }, () => r()); return (x, y) => [...mul(c, .85 + r() * .25), n[(y >> 1) * 8 + (x >> 1)] < .45 ? 255 : 0]; };
+
   // id | название | рисунок | цвет | параметры | есть ли ступени в игре
   const T = [
     ['smooth_stone', 'Гладкий камень', 'slab', '#9f9f9f', [], 0], ['polished_deepslate', 'Полированный глубинный сланец', 'slab', '#48484b', [], 0],
@@ -156,6 +161,17 @@
     ['lever', 'Рычаг', '#858585'], ['spruce_wall_sign', 'Табличка', '#7d5a35'], ['dark_oak_wall_sign', 'Табличка', '#4a2f17'], ['pale_oak_wall_sign', 'Табличка', '#e3d9d8'], ['crimson_wall_sign', 'Табличка', '#6d3449'], ['warped_wall_sign', 'Табличка', '#2b6963'], ['dark_oak_wall_hanging_sign', 'Подвесная табличка', '#4a2f17'], ['crimson_wall_hanging_sign', 'Подвесная табличка', '#6d3449'], ['warped_wall_hanging_sign', 'Подвесная табличка', '#2b6963'],
     ['rail', 'Рельсы', '#8a7355'], ['powered_rail', 'Энергорельсы', '#8a6a2c'], ['gray_carpet', 'Серый ковёр', '#3e4447'], ['red_carpet', 'Красный ковёр', '#a02722'], ['cyan_carpet', 'Бирюзовый ковёр', '#158991'], ['moss_carpet', 'Моховой ковёр', '#667f35'], ['waxed_copper_bars', 'Вощёная медная решётка', '#c06b4f'], ['waxed_oxidized_copper_bars', 'Вощёная окисленная решётка', '#52a285'], ['waxed_exposed_copper_bars', 'Вощёная потемневшая решётка', '#a17d68'], ['flower_pot', 'Цветочный горшок', '#7c4536'], ['waxed_lightning_rod', 'Вощёный громоотвод', '#c2714f'], ['daylight_detector', 'Датчик дневного света (солнечная панель)', '#6a6d70']];
   for (const [id, ru, c] of small) add(id, ru, addTex(id, 'grain', c, [.12]));
+
+  // Парк: земля, кора, листва разных деревьев, трава и цветы
+  for (const [id, ru, k, c, a] of [['podzol', 'Подзол', 'spots', '#5c3f18', [.16]], ['coarse_dirt', 'Каменистая земля', 'spots', '#77553b', [.18]], ['rooted_dirt', 'Корнистая земля', 'spots', '#90674c', [.16]], ['mud', 'Ил', 'spots', '#3c393c', [.1]], ['clay', 'Глина', 'grain', '#a0a6b3', [.06]], ['amethyst_block', 'Аметист', 'cobble', '#8561bf', []]]) add(id, ru, addTex(id, k, c, a));
+  for (const [id, ru, c] of [['oak_wood', 'Дубовая древесина', '#6d5532'], ['spruce_wood', 'Еловая древесина', '#3a2510'], ['dark_oak_wood', 'Древесина тёмного дуба', '#3c2e1a'], ['birch_wood', 'Берёзовая древесина', '#d8d7d2'], ['cherry_wood', 'Вишнёвая древесина', '#36212c']]) add(id, ru, addTex(id, 'bark', c), null, { log: true });
+  add('mangrove_roots', 'Мангровые корни', addTex('mangrove_roots', 'leaves', '#4b3c27'), null, { cut: true });
+  for (const [id, ru, c] of [['birch_leaves', 'Берёзовая листва', '#647f46'], ['spruce_leaves', 'Еловая хвоя', '#3f633f'], ['dark_oak_leaves', 'Листва тёмного дуба', '#4c7420'], ['jungle_leaves', 'Тропическая листва', '#5b8a24'], ['azalea_leaves', 'Листва азалии', '#5a732c'], ['mangrove_leaves', 'Мангровая листва', '#5a862a'], ['pale_oak_leaves', 'Бледная листва', '#737a72']]) add(id, ru, addTex(id, 'leaves', c), null, { cut: true });
+  const PL = { cut: true, plant: true };
+  for (const [id, ru, k, c, a] of [['short_grass', 'Трава', 'blades', '#7fa653'], ['fern', 'Папоротник', 'blades', '#6b9447'], ['bush', 'Куст', 'blades', '#6f9549'], ['firefly_bush', 'Куст со светлячками', 'blades', '#5f7d3f'], ['sugar_cane', 'Тростник', 'blades', '#94c05f'], ['amethyst_cluster', 'Друза аметиста', 'blades', '#b48be6'],
+    ['dandelion', 'Одуванчик', 'flower', '#5f8a3a', ['#f0d040']], ['azure_bluet', 'Хоустония', 'flower', '#5f8a3a', ['#e8ecec']], ['oxeye_daisy', 'Ромашка', 'flower', '#5f8a3a', ['#e6e6e0']], ['cornflower', 'Василёк', 'flower', '#5f8a3a', ['#4668c8']], ['allium', 'Лук-аллиум', 'flower', '#5f8a3a', ['#b078d8']], ['lily_of_the_valley', 'Ландыш', 'flower', '#4a7a30', ['#f2f2f2']], ['white_tulip', 'Белый тюльпан', 'flower', '#5f8a3a', ['#e8f0e8']], ['pink_tulip', 'Розовый тюльпан', 'flower', '#5f8a3a', ['#e6b0dc']], ['poppy', 'Мак', 'flower', '#5f8a3a', ['#c43c2c']], ['brown_mushroom', 'Бурый гриб', 'flower', '#b09a80', ['#916d55']]]) add(id, ru, addTex(id, k, c, a || []), null, PL);
+  for (const [id, ru, c, f] of [['tall_grass', 'Высокая трава', '#7fa653'], ['large_fern', 'Большой папоротник', '#6b9447'], ['lilac', 'Сирень', '#5f8a3a', '#b890b8'], ['peony', 'Пион', '#5f8a3a', '#dca8d0'], ['rose_bush', 'Розовый куст', '#4a7a30', '#b03030']]) add(id, ru, addTex(id, f ? 'flower' : 'blades', c, f ? [f] : []), null, { ...PL, two: true });
+  for (const [id, ru, c] of [['lily_pad', 'Кувшинка', '#208030'], ['pink_petals', 'Розовые лепестки', '#f0b4dc'], ['wildflowers', 'Полевые цветы', '#e8d878'], ['leaf_litter', 'Опавшие листья', '#8a6238']]) add(id, ru, addTex(id, 'petals', c), null, PL);
 
   function lab(c) {
     const l = c.map(v => { v /= 255; return v > .04045 ? ((v + .055) / 1.055) ** 2.4 : v / 12.92; });

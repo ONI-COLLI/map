@@ -79,7 +79,7 @@ void main(){ vec3 d=normalize(F+q.x*R+q.y*U); float y=flat_>.5?q.y*.5+.35:d.y; v
     info = meta.pal.map(p => { if (!p) return null; const [b, s, d, ax] = p, B = BLOCKS[b]; return { b, s, d, ax, ru: B.ru, side: B.side, top: B.top, bottom: B.bottom, trap: B.trap ?? -1, hi: B.hi ?? -1, log: !!B.log, glass: !!B.glass, cut: !!B.cut, glow: !!B.glow, water: /^(water|bubble_column)$/.test(b), cube: s === 'cube', full: s === 'cube' && !B.glass && !B.cut }; });
     const cols = meta.cols.map(c => c.slice()); for (const i of meta.glass) cols[i] = cols[i].map((v, k) => v * .5 + [16, 24, 32][k] * .5 | 0);
     blockTextures(); makeIndex(meta.far.faces);
-    loader = new Worker('js/worker.js?v=3'); maker = new Worker('js/worker.js?v=3'); maker.postMessage({ info }); loader.onmessage = maker.onmessage = e => take(e.data); loader.onerror = maker.onerror = e => fail('Карта не запустилась: ' + (e.message || 'ошибка в фоновой работе') + '. Обновите страницу.');
+    loader = new Worker('js/worker.js?v=4'); maker = new Worker('js/worker.js?v=4'); maker.postMessage({ info }); loader.onmessage = maker.onmessage = e => take(e.data); loader.onerror = maker.onerror = e => fail('Карта не запустилась: ' + (e.message || 'ошибка в фоновой работе') + '. Обновите страницу.');
     const file = n => new URL(`data/${n}.bin?v=${meta.v}`, location.href).href;
     const order = [['far', () => ({ lod: 'far', url: file('far'), m: { ...meta.far, unit: meta.unit }, cols, TW })], ['mid', () => ({ lod: 'mid', url: file('mid'), m: { ...meta.mid, unit: meta.unit }, cols, TW })], ['world', () => ({ world: file('world') })]];
     next = () => { const o = order[stage++]; if (!o) return; total = meta.size[o[0]] + (stage === 3 ? meta.size.mid : 0); if (stage === 2) { got = 0; total = meta.size.mid + meta.size.world; } if (stage === 3) total = meta.size.mid + meta.size.world; loader.postMessage(o[1]()); tell(); }; next();
@@ -151,7 +151,7 @@ void main(){ vec3 d=normalize(F+q.x*R+q.y*U); float y=flat_>.5?q.y*.5+.35:d.y; v
   function sea() { if (seaV) return seaV; const F = 4000, y = SEA, v = []; for (const [a, b, c, d] of [[-F, -F, W + F, 0], [-F, D, W + F, D + F], [-F, 0, 0, D], [W, 0, W + F, D]]) v.push(a, y, b, c, y, b, c, y, d, a, y, b, c, y, d, a, y, d); seaV = gl.createVertexArray(); gl.bindVertexArray(seaV); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 12, 0); return seaV; }
 
   // ---------- прогулка и полёт
-  let walk = null, glide = null; const held = new Set(), stick = { x: 0, y: 0, id: -1 }, PASS = /door|gate|lamp|rod|trap(?!T)|ladder|torch|bush|btn|sign|lever|carpet|rail|plate|pot/;
+  let walk = null, glide = null; const held = new Set(), stick = { x: 0, y: 0, id: -1 }, PASS = /door|gate|lamp|rod|trap(?!T)|ladder|torch|bush|btn|sign|lever|carpet|rail|plate|pot|plant|pad/;
   function hits(x, y, z) {
     for (let i = Math.floor(x - .28); i <= Math.floor(x + .28); i++) for (let k = Math.floor(z - .28); k <= Math.floor(z + .28); k++) for (let j = Math.floor(y); j <= Math.floor(y + 1.7); j++) { const c = world.get(i, j, k); if (!c || PASS.test(c.s) || /water|bubble/.test(c.b)) continue; const a = c.s === 'slabT' ? .5 : 0, b = c.s === 'slab' ? .5 : c.s === 'panel' ? .375 : 1; if (y < j + b && y + 1.7 > j + a) return true; }
     return y < (x < 0 || z < 0 || x > W || z > D ? SEA : 0);
